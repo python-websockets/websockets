@@ -77,7 +77,6 @@ subpackages
 subprotocol
 subprotocols
 supervisord
-tidelift
 tls
 tox
 txt

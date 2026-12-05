@@ -10,13 +10,6 @@ Getting support
     For this reason, the focus is on flawless code and self-service
     documentation, not support.
 
-Enterprise
-----------
-
-websockets is maintained with high standards, making it suitable for enterprise
-use cases. Additional guarantees are available via :doc:`Tidelift <tidelift>`.
-If you're using it in a professional setting, consider subscribing.
-
 Questions
 ---------
 

@@ -6,7 +6,8 @@ Only the latest version receives security updates.
 
 ## Contact information
 
-Please report security vulnerabilities to the
-[Tidelift security team](https://tidelift.com/security).
+Please report security vulnerabilities privately through [GitHub's private
+vulnerability reporting form](https://github.com/python-websockets/websockets/security/advisories/new).
 
-Tidelift will coordinate the fix and disclosure.
+Reports are sent to the repository maintainers, who can use a private security
+advisory to coordinate the fix and disclosure.

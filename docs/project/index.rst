@@ -9,6 +9,5 @@ This is about websockets-the-project rather than websockets-the-software.
    changelog
    contributing
    sponsoring
-   For enterprise <tidelift>
    support
    license

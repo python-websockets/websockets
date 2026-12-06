@@ -20,7 +20,7 @@ __all__ = ["tag", "version", "commit"]
 
 released = False
 
-tag = version = commit = "17.5"
+tag = version = commit = "18.0"
 
 
 if not released:  # pragma: no cover

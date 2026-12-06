@@ -13,6 +13,23 @@ __all__ = ["parse_uri", "WebSocketURI"]
 DELIMS = ":/?#[]@!$&'()*+,;="
 
 
+def encode_host(host: str) -> str:
+    """
+    Convert non-ASCII host names to ASCII with IDNA 2008.
+
+    """
+    if host.isascii():
+        return host
+    try:
+        import idna
+    except ImportError as exc:  # pragma: no cover
+        raise ImportError(
+            "non-ASCII host names require the idna package; "
+            "pip install websockets[idna]"
+        ) from exc
+    return idna.encode(host, uts46=True).decode()
+
+
 @dataclasses.dataclass
 class WebSocketURI:
     """
@@ -68,6 +85,7 @@ def parse_uri(uri: str) -> WebSocketURI:
         Parsed WebSocket URI.
 
     Raises:
+        ImportError: If the host name isn't ASCII and idna isn't installed.
         InvalidURI: If ``uri`` isn't a valid WebSocket URI.
 
     """
@@ -99,7 +117,10 @@ def parse_uri(uri: str) -> WebSocketURI:
     except UnicodeEncodeError:
         # Input contains non-ASCII characters.
         # It must be an IRI. Convert it to a URI.
-        host = host.encode("idna").decode()
+        try:
+            host = encode_host(host)
+        except UnicodeError as exc:  # idna.IDNAError subclasses UnicodeError
+            raise InvalidURI(uri, "hostname is invalid") from exc
         path = urllib.parse.quote(path, safe=DELIMS)
         query = urllib.parse.quote(query, safe=DELIMS)
 

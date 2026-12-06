@@ -25,12 +25,40 @@ fixing regressions shortly after a release.
 Only documented APIs are public. Undocumented, private APIs may change without
 notice.
 
-.. _17.5:
+.. _18.0:
 
-17.5
+18.0
 ----
 
 *In development*
+
+Security fix
+............
+
+.. admonition:: websockets 18.0 fixes a security issue.
+    :class: danger
+
+    International host names were converted with IDNA 2003 while the applicable
+    standard is now IDNA 2008. As a consequence, a client could connect to the
+    wrong host.
+
+    The `same issue`_ affects Python's standard library and has been discussed
+    openly since 2013 without a resolution and without evidence of exploitation
+    in practice.
+
+    .. _same issue: https://github.com/python/cpython/issues/61507
+
+Backwards-incompatible changes
+..............................
+
+.. admonition:: websockets 18.0 requires ``idna`` to connect to international
+    host names.
+    :class: tip
+
+    Connecting to a host name that contains non-ASCII characters requires the
+    `idna`_ package. You can install it with ``pip install websockets[idna]``.
+
+    .. _idna: https://pypi.org/project/idna/
 
 Bug fixes
 .........

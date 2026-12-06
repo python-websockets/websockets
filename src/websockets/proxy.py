@@ -8,7 +8,7 @@ from .datastructures import Headers
 from .exceptions import InvalidProxy
 from .headers import build_authorization_basic, build_host
 from .http11 import USER_AGENT
-from .uri import WebSocketURI
+from .uri import WebSocketURI, encode_host
 
 
 __all__ = ["get_proxy", "parse_proxy", "Proxy"]
@@ -56,6 +56,7 @@ def parse_proxy(proxy: str) -> Proxy:
         Parsed proxy.
 
     Raises:
+        ImportError: If the host name isn't ASCII and idna isn't installed.
         InvalidProxy: If ``proxy`` isn't a valid proxy.
 
     """
@@ -89,7 +90,10 @@ def parse_proxy(proxy: str) -> Proxy:
     except UnicodeEncodeError:
         # Input contains non-ASCII characters.
         # It must be an IRI. Convert it to a URI.
-        host = host.encode("idna").decode()
+        try:
+            host = encode_host(host)
+        except UnicodeError as exc:  # idna.IDNAError subclasses UnicodeError
+            raise InvalidProxy(proxy, "hostname is invalid") from exc
 
     return Proxy(scheme, host, port, username, password)
 

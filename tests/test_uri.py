@@ -38,10 +38,15 @@ VALID_URIS = [
         WebSocketURI(False, "xn--hst-0na", 80, "/", "", None, None),
     ),
     (
-        "ws://üser:påss@høst/πass?qùéry",
+        "ws://localhost/π?α=ω",
+        WebSocketURI(False, "localhost", 80, "/%CF%80", "%CE%B1=%CF%89", None, None),
+    ),
+    (
+        # host name includes ß which encodes differently in IDNA 2003 and 2008
+        "ws://üser:påss@høßt/πass?qùéry",
         WebSocketURI(
             False,
-            "xn--hst-0na",
+            "xn--ht-gia3h",
             80,
             "/%CF%80ass",
             "q%C3%B9%C3%A9ry",
@@ -57,6 +62,7 @@ INVALID_URIS = [
     "ws://localhost/path#fragment",
     "ws://user@localhost/",
     "ws:///path",
+    "ws://α..ω/",
 ]
 
 URIS_WITH_RESOURCE_NAMES = [

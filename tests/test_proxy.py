@@ -39,8 +39,13 @@ VALID_PROXIES = [
         Proxy("http", "xn--hst-0na", 8080, None, None),
     ),
     (
-        "http://üser:påss@høst:8080",
-        Proxy("http", "xn--hst-0na", 8080, "üser", "påss"),
+        "http://üser:påss@proxy:8080",
+        Proxy("http", "proxy", 8080, "üser", "påss"),
+    ),
+    (
+        # host name includes ß which encodes differently in IDNA 2003 and 2008
+        "http://üser:påss@høßt:8080",
+        Proxy("http", "xn--ht-gia3h", 8080, "üser", "påss"),
     ),
 ]
 
@@ -52,6 +57,7 @@ INVALID_PROXIES = [
     "http://proxy:8080/#fragment",
     "http://user@proxy",
     "http:///",
+    "http://α..ω/",
 ]
 
 PROXIES_WITH_USER_INFO = [

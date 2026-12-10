@@ -134,6 +134,16 @@ class FrameTests(FramesTestCase):
         with self.assertRaises(PayloadTooBig):
             self.parse(b"\x82\x7e\x04\x01" + 1025 * b"a", mask=False, max_size=1024)
 
+    def test_payload_length_most_significant_bit_set(self):
+        # In the 127 form, the most significant bit of the 8-byte payload
+        # length MUST be 0 (RFC 6455 Section 5.2).
+        with self.assertRaises(ProtocolError):
+            self.parse(
+                b"\x82\x7f\x80\x00\x00\x00\x00\x00\x00\x01",
+                mask=False,
+                max_size=None,
+            )
+
     def test_bad_reserved_bits(self):
         for data in [b"\xc0\x00", b"\xa0\x00", b"\x90\x00"]:
             with self.subTest(data=data):

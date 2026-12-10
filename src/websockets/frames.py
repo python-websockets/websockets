@@ -310,6 +310,10 @@ class Frame:
         elif length == 127:
             data = yield from read_exact(8)
             (length,) = struct.unpack("!Q", data)
+            if length >> 63:
+                # The most significant bit of the 8-byte length MUST be 0
+                # (RFC 6455 Section 5.2).
+                raise ProtocolError("payload length has most significant bit set")
         if max_size is not None and length > max_size:
             raise PayloadTooBig(length, max_size)
         if mask:

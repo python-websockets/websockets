@@ -63,6 +63,9 @@ Backwards-incompatible changes
 Bug fixes
 .........
 
+* Frames with the most significant bit set in the 127-form payload length are
+  now rejected as protocol errors (RFC 6455 Section 5.2) instead of waiting
+  for an astronomical payload.
 * Fixed a regression in 17.3 where :meth:`~sync.connection.Connection.close` in
   the sync implementation could hang on Linux.
 

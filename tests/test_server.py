@@ -648,6 +648,7 @@ class HandshakeTests(unittest.TestCase):
         server.send_response(response)
 
         self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.headers["Sec-WebSocket-Version"], "13")
         self.assertHandshakeError(
             server,
             InvalidHeader,
@@ -663,6 +664,7 @@ class HandshakeTests(unittest.TestCase):
         server.send_response(response)
 
         self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.headers["Sec-WebSocket-Version"], "13")
         self.assertHandshakeError(
             server,
             InvalidHeader,
@@ -679,6 +681,7 @@ class HandshakeTests(unittest.TestCase):
         server.send_response(response)
 
         self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.headers["Sec-WebSocket-Version"], "13")
         self.assertHandshakeError(
             server,
             InvalidHeader,

@@ -202,10 +202,16 @@ class ServerProtocol(Protocol):
             while exc_chain.__cause__ is not None:
                 exc_chain = exc_chain.__cause__
                 exc_str += f"; {exc_chain}"
-            return self.reject(
+            response = self.reject(
                 http.HTTPStatus.BAD_REQUEST,
                 f"Failed to open a WebSocket connection: {exc_str}.\n",
             )
+            if isinstance(exc, InvalidHeader) and exc.name == "Sec-WebSocket-Version":
+                # RFC 6455 Section 4.2.2 step 4: on version mismatch the
+                # server MUST send a Sec-WebSocket-Version header field
+                # indicating the versions it is capable of.
+                response.headers["Sec-WebSocket-Version"] = "13"
+            return response
         except Exception as exc:
             # Handle exceptions raised by user-provided select_subprotocol and
             # unexpected errors.

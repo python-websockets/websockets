@@ -63,6 +63,8 @@ Backwards-incompatible changes
 Bug fixes
 .........
 
+* Malformed ``Sec-WebSocket-Extensions`` headers are now rejected even when
+  the server has no extensions configured (RFC 6455 Section 9.1).
 * Fixed a regression in 17.3 where :meth:`~sync.connection.Connection.close` in
   the sync implementation could hang on Linux.
 

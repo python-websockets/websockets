@@ -63,6 +63,9 @@ Backwards-incompatible changes
 Bug fixes
 .........
 
+* Handshake rejection responses for unsupported or invalid
+  ``Sec-WebSocket-Version`` headers now include a ``Sec-WebSocket-Version: 13``
+  response header, as required by RFC 6455 Section 4.2.2.
 * Fixed a regression in 17.3 where :meth:`~sync.connection.Connection.close` in
   the sync implementation could hang on Linux.
 

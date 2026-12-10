@@ -9,6 +9,7 @@ from websockets.datastructures import Headers
 from websockets.exceptions import (
     HeaderLineTooLong,
     InvalidHeader,
+    InvalidHeaderFormat,
     InvalidMessage,
     InvalidMethod,
     InvalidOrigin,
@@ -877,6 +878,35 @@ class HandshakeTests(unittest.TestCase):
         self.assertHandshakeSuccess(server)
         self.assertNotIn("Sec-WebSocket-Extensions", response.headers)
         self.assertEqual(server.extensions, [])
+
+    def test_malformed_extensions_header_rejected_without_factories(self):
+        """A malformed Sec-WebSocket-Extensions header is rejected even when
+        the server has no extensions configured (RFC 6455 Section 9.1)."""
+        for header_value, message in [
+            (
+                "foo;",
+                "invalid Sec-WebSocket-Extensions header: "
+                "expected token at 4 in foo;",
+            ),
+            (
+                "",
+                "invalid Sec-WebSocket-Extensions header: "
+                "expected token at 0 in ",
+            ),
+        ]:
+            with self.subTest(header_value=header_value):
+                server = ServerProtocol()
+                request = make_request()
+                request.headers["Sec-WebSocket-Extensions"] = header_value
+                response = server.accept(request)
+                server.send_response(response)
+
+                self.assertEqual(response.status_code, 400)
+                self.assertHandshakeError(
+                    server,
+                    InvalidHeaderFormat,
+                    message,
+                )
 
     def test_extension_not_supported(self):
         """Client offers an extension, but the server doesn't support it."""

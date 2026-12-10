@@ -394,13 +394,18 @@ class ServerProtocol(Protocol):
 
         header_values = headers.get_all("Sec-WebSocket-Extensions")
 
-        if header_values and self.available_extensions:
+        if header_values:
+            # Always parse the header when present: a value that does not
+            # conform to the ABNF must fail the connection (RFC 6455
+            # Section 9.1), even when no extensions are available. With no
+            # factories configured, well-formed offers are simply declined
+            # by the matching loop below finding nothing to match.
             parsed_header_values: list[ExtensionHeader] = sum(
                 [parse_extension(header_value) for header_value in header_values], []
             )
 
             for name, request_params in parsed_header_values:
-                for ext_factory in self.available_extensions:
+                for ext_factory in self.available_extensions or []:
                     # Skip non-matching extensions based on their name.
                     if ext_factory.name != name:
                         continue

@@ -74,7 +74,10 @@ def parse_proxy(proxy: str) -> Proxy:
 
     scheme = parsed.scheme
     host = parsed.hostname
-    port = parsed.port or (443 if parsed.scheme == "https" else 80)
+    try:
+        port = parsed.port or (443 if parsed.scheme == "https" else 80)
+    except ValueError as exc:
+        raise InvalidProxy(proxy, "port is invalid") from exc
     username = parsed.username
     password = parsed.password
     # urllib.parse.urlparse accepts URLs with a username but without a

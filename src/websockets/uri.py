@@ -99,7 +99,14 @@ def parse_uri(uri: str) -> WebSocketURI:
 
     secure = parsed.scheme == "wss"
     host = parsed.hostname
-    port = parsed.port or (443 if secure else 80)
+    try:
+        port = parsed.port
+    except ValueError:
+        raise InvalidURI(uri, "port is invalid") from None
+    if port is None:
+        port = 443 if secure else 80
+    elif port == 0:
+        raise InvalidURI(uri, "port is invalid")
     path = parsed.path
     query = parsed.query
     username = parsed.username
@@ -109,8 +116,11 @@ def parse_uri(uri: str) -> WebSocketURI:
     if username is not None:
         if password is None:
             raise InvalidURI(uri, "username provided without password")
-        username = urllib.parse.unquote(username, errors="strict")
-        password = urllib.parse.unquote(password, errors="strict")
+        try:
+            username = urllib.parse.unquote(username, errors="strict")
+            password = urllib.parse.unquote(password, errors="strict")
+        except UnicodeDecodeError:
+            raise InvalidURI(uri, "user information is invalid") from None
 
     try:
         uri.encode("ascii")

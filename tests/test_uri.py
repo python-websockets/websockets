@@ -63,6 +63,10 @@ INVALID_URIS = [
     "ws://user@localhost/",
     "ws:///path",
     "ws://α..ω/",
+    "ws://localhost:0/",
+    "ws://localhost:99999/",
+    "ws://localhost:abc/",
+    "ws://%ff:%ff@localhost/",
 ]
 
 URIS_WITH_RESOURCE_NAMES = [

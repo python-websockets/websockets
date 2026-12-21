@@ -14,6 +14,10 @@ VALID_URIS = [
         WebSocketURI(True, "localhost", 443, "/", "", None, None),
     ),
     (
+        "ws://localhost:8765/",
+        WebSocketURI(False, "localhost", 8765, "/", "", None, None),
+    ),
+    (
         "ws://localhost",
         WebSocketURI(False, "localhost", 80, "", "", None, None),
     ),

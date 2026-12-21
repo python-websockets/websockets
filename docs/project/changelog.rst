@@ -66,6 +66,11 @@ Bug fixes
 * Fixed a regression in 17.3 where :meth:`~sync.connection.Connection.close` in
   the sync implementation could hang on Linux.
 
+* :func:`~uri.parse_uri` now raises :exc:`~exceptions.InvalidURI` for an
+  invalid port or invalid user information, instead of a bare
+  :exc:`ValueError` or :exc:`UnicodeDecodeError`. Port 0 is rejected rather
+  than silently replaced with the default port.
+
 .. _17.4:
 
 17.4

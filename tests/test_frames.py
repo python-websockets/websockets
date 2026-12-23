@@ -171,6 +171,12 @@ class FrameTests(FramesTestCase):
         # Above maximum allowed length.
         with self.assertRaises(ProtocolError):
             self.parse(b"\x88\x7e\x00\x7e" + 126 * b"a", mask=False)
+        with self.assertRaises(ProtocolError):
+            Frame(CLOSE, 126 * b"a").serialize(mask=False)
+
+    def test_control_frame_ignores_max_size(self):
+        # max_size applies to messages, not to control frames.
+        self.parse(b"\x89\x7e\x00\x7d" + 125 * b"a", mask=False, max_size=100)
 
     def test_fragmented_control_frame(self):
         # Fin bit correctly set.

@@ -614,6 +614,47 @@ class ClientConnectionTests(LoggingTestCase, IsolatedTrioTestCase):
             ]
         )
 
+    async def test_send_async_during_send_async(self):
+        """send waits for a previous call to send that didn't send a frame yet."""
+        # This test fails if send() doesn't check send_in_progress again after
+        # anext() yields control to the event loop.
+        start = trio.Event()
+        resume = trio.Event()
+
+        async def first_fragments():
+            yield "⏳"
+            await resume.wait()
+            yield "⌛️"
+
+        async def second_fragments():
+            await start.wait()
+            yield "✅"
+
+        self.nursery.start_soon(self.connection.send, second_fragments())
+        await trio.testing.wait_all_tasks_blocked()
+        self.nursery.start_soon(self.connection.send, first_fragments())
+        await trio.testing.wait_all_tasks_blocked()
+        await self.assertFrameSent(
+            Frame(TEXT, "⏳".encode(), fin=False),
+        )
+
+        # Let second_fragments() return its first fragment while
+        # first_fragments() is still sending.
+        start.set()
+        await trio.testing.wait_all_tasks_blocked()
+        await self.assertNoFrameSent()
+
+        resume.set()
+        await trio.testing.wait_all_tasks_blocked()
+        await self.assertFramesSent(
+            [
+                Frame(CONT, "⌛️".encode(), fin=False),
+                Frame(CONT, b"", fin=True),
+                Frame(TEXT, "✅".encode(), fin=False),
+                Frame(CONT, b"", fin=True),
+            ]
+        )
+
     # test_send_while_send_blocked and test_send_while_send_async_blocked aren't
     # implemented because I don't know how to simulate backpressure on writes.
 

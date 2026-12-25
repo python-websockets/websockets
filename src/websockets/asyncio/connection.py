@@ -563,7 +563,11 @@ class Connection(asyncio.Protocol):
             except StopAsyncIteration:
                 return
 
-            assert self.send_in_progress is None
+            # anext() yields control to the event loop, so another coroutine
+            # may have started sending a fragmented message in the meantime.
+            while self.send_in_progress is not None:
+                await asyncio.shield(self.send_in_progress)
+
             self.send_in_progress = self.loop.create_future()
             try:
                 # First fragment.

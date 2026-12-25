@@ -579,7 +579,11 @@ class Connection(trio.abc.AsyncResource):
             except StopAsyncIteration:
                 return
 
-            assert self.send_in_progress is None
+            # anext() yields control to the event loop, so another task may
+            # have started sending a fragmented message in the meantime.
+            while self.send_in_progress is not None:
+                await self.send_in_progress.wait()
+
             self.send_in_progress = trio.Event()
             try:
                 # First fragment.

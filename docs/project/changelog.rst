@@ -66,6 +66,10 @@ Bug fixes
 * Fixed a regression in 17.3 where :meth:`~sync.connection.Connection.close` in
   the sync implementation could hang on Linux.
 
+* Fixed :meth:`~asyncio.connection.Connection.send` raising
+  :exc:`AssertionError` when two coroutines or tasks sent a message from an
+  asynchronous iterable concurrently in the asyncio and trio implementations.
+
 .. _17.4:
 
 17.4

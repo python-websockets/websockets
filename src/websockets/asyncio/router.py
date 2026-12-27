@@ -211,7 +211,7 @@ class Router:
             url_scheme=self.url_scheme,
         )
         try:
-            parsed = urllib.parse.urlparse(request.path)
+            parsed = urllib.parse.urlsplit(request.path)
             handler, kwargs = url_map_adapter.match(
                 path_info=parsed.path,
                 query_args=parsed.query,

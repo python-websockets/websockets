@@ -53,6 +53,7 @@ INVALID_PROXIES = [
     "ws://proxy:8080",
     "wss://proxy:8080",
     "http://proxy:8080/path",
+    "http://proxy:8080/;params",
     "http://proxy:8080/?query",
     "http://proxy:8080/#fragment",
     "http://user@proxy",

@@ -60,7 +60,7 @@ def parse_proxy(proxy: str) -> Proxy:
         InvalidProxy: If ``proxy`` isn't a valid proxy.
 
     """
-    parsed = urllib.parse.urlparse(proxy)
+    parsed = urllib.parse.urlsplit(proxy)
     if parsed.scheme not in ["socks5h", "socks5", "socks4a", "socks4", "https", "http"]:
         raise InvalidProxy(proxy, f"scheme {parsed.scheme} isn't supported")
     if parsed.hostname is None:
@@ -77,7 +77,7 @@ def parse_proxy(proxy: str) -> Proxy:
     port = parsed.port or (443 if parsed.scheme == "https" else 80)
     username = parsed.username
     password = parsed.password
-    # urllib.parse.urlparse accepts URLs with a username but without a
+    # urllib.parse.urlsplit accepts URLs with a username but without a
     # password. This doesn't make sense for HTTP Basic Auth credentials.
     if username is not None:
         if password is None:

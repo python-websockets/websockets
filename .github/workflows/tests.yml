@@ -8,6 +8,13 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 env:
   WEBSOCKETS_TESTS_TIMEOUT_FACTOR: 20
 
@@ -18,10 +25,13 @@ jobs:
     steps:
     - name: Check out repository
       uses: actions/checkout@v7
+      with:
+        fetch-depth: 1
     - name: Install Python 3.x
       uses: actions/setup-python@v7
       with:
         python-version: "3.x"
+        cache: pip
     - name: Install tox
       run: pip install tox
     - name: Run tests with coverage
@@ -36,10 +46,13 @@ jobs:
     steps:
     - name: Check out repository
       uses: actions/checkout@v7
+      with:
+        fetch-depth: 1
     - name: Install Python 3.x
       uses: actions/setup-python@v7
       with:
         python-version: "3.x"
+        cache: pip
     - name: Install tox
       run: pip install tox
     - name: Check code formatting & style
@@ -72,11 +85,14 @@ jobs:
     steps:
     - name: Check out repository
       uses: actions/checkout@v7
+      with:
+        fetch-depth: 1
     - name: Install Python ${{ matrix.python }}
       uses: actions/setup-python@v7
       with:
         python-version: ${{ matrix.python }}
         allow-prereleases: true
+        cache: pip
     - name: Install tox
       run: pip install tox
     - name: Run tests

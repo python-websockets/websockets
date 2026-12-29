@@ -66,6 +66,9 @@ Bug fixes
 * Fixed a regression in 17.3 where :meth:`~sync.connection.Connection.close` in
   the sync implementation could hang on Linux.
 
+* :func:`~headers.parse_authorization_basic` now accepts more than one space
+  between the ``Basic`` scheme and the credentials, as allowed by RFC 7235.
+
 .. _17.4:
 
 17.4

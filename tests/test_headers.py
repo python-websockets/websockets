@@ -203,6 +203,8 @@ class HeadersTests(unittest.TestCase):
             ("Basic YWxhZGRpbjpvcGVuOnNlc2FtZQ==", ("aladdin", "open:sesame")),
             # Scheme name must be case insensitive
             ("basic QWxhZGRpbjpvcGVuIHNlc2FtZQ==", ("Aladdin", "open sesame")),
+            # RFC 7235 allows one or more spaces after the scheme
+            ("Basic  QWxhZGRpbjpvcGVuIHNlc2FtZQ==", ("Aladdin", "open sesame")),
         ]:
             with self.subTest(header=header):
                 self.assertEqual(parse_authorization_basic(header), parsed)

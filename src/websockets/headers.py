@@ -552,7 +552,9 @@ def parse_authorization_basic(header: str) -> tuple[str, str]:
         raise InvalidHeaderFormat(
             "Authorization", "expected space after scheme", header, pos
         )
-    pos += 1
+    # RFC 7235 section 2.1 allows one or more spaces: 1*SP
+    while peek_ahead(header, pos) == " ":
+        pos += 1
     basic_credentials, pos = parse_token68(header, pos, "Authorization")
     parse_end(header, pos, "Authorization")
 

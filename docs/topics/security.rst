@@ -3,6 +3,10 @@ Security
 
 .. currentmodule:: websockets
 
+See the `OWASP WebSocket Security Cheat Sheet`_ for general guidance.
+
+.. _OWASP WebSocket Security Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/WebSocket_Security_Cheat_Sheet.html
+
 Encryption
 ----------
 

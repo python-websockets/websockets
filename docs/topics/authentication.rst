@@ -48,20 +48,23 @@ short-lived or even single-use.
 Sending credentials
 -------------------
 
-Assume the web application obtained authentication credentials, likely a
-token, from the HTTP server. There's four options for passing them to the
-WebSocket server.
+Assume the web application obtained authentication credentials, likely a token,
+from the HTTP server. There are three options for passing them to the WebSocket
+server.
 
 1. **Sending credentials as the first message in the WebSocket connection.**
 
-   This is fully reliable and the most secure mechanism in this discussion. It
-   has two minor downsides:
+   This is fully reliable and the most secure mechanism in this discussion,
+   `recommended by OWASP`_, because it avoids putting credentials in the opening
+   handshake. It has two minor downsides:
 
    * Authentication is performed at the application layer. Ideally, it would
      be managed at the protocol layer.
 
    * Authentication is performed after the WebSocket handshake, making it
      impossible to monitor authentication failures with HTTP response codes.
+
+    .. _recommended by OWASP: https://cheatsheetseries.owasp.org/cheatsheets/WebSocket_Security_Cheat_Sheet.html#session-management
 
 2. **Adding credentials to the WebSocket URI in a query parameter.**
 
@@ -104,7 +107,9 @@ WebSocket server.
 .. _iframe: https://developer.mozilla.org/en-US/docs/Web/HTML/Element/iframe
 .. _postMessage: https://developer.mozilla.org/en-US/docs/Web/API/MessagePort/postMessage
 
-4. **Adding credentials to the WebSocket URI in user information.**
+Four other options are off the table:
+
+1. **Adding credentials to the WebSocket URI in user information.**
 
    Letting the browser perform HTTP Basic Auth is a nice idea in theory.
 
@@ -123,9 +128,7 @@ WebSocket server.
 
    * Safari behaves as expected.
 
-Two other options are off the table:
-
-1. **Setting a custom HTTP header**
+2. **Setting a custom HTTP header**
 
    This would be the most elegant mechanism, solving all issues with the options
    discussed above.
@@ -136,7 +139,17 @@ Two other options are off the table:
 .. _WebSocket API: https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API
 .. _setting custom headers: https://github.com/whatwg/html/issues/3062
 
-2. **Authenticating with a TLS certificate**
+3. **Abusing subprotocol negotiation**
+
+   While browsers cannot set custom HTTP headers, they can offer arbitrary
+   subprotocols in the ``Sec-WebSocket-Protocol`` header. Therefore, it is
+   possible to abuse subprotocol negotiation to perform authentication.
+
+   It is obviously a bad idea to put security credentials in a system that was
+   never intended to manage them securely. For example, they won't be stripped
+   on redirects.
+
+4. **Authenticating with a TLS certificate**
 
    While this is suggested by the RFC, installing a TLS certificate is too far
    from the mainstream experience of browser users. This could make sense in

@@ -1060,6 +1060,22 @@ class ClientConnectionTests(LoggingTestCase, IsolatedTrioTestCase):
         # 8 ms: check that the connection is still open.
         self.assertEqual(self.connection.state, OPEN)
 
+    @patch("random.getrandbits")
+    async def test_keepalive_with_latency_above_ping_interval(self, getrandbits):
+        """keepalive sends a ping immediately when latency exceeds ping_interval."""
+        getrandbits.side_effect = itertools.count(1918987876)
+        self.connection.ping_interval = 2 * MS
+        self.connection.ping_timeout = 20 * MS
+        # A pong received more than ping_interval after the ping that it
+        # answers leaves latency above ping_interval.
+        self.connection.latency = 4 * MS
+        async with self.drop_frames_rcvd():
+            self.connection.start_keepalive()
+            # 0 ms: keepalive() sends a ping frame without waiting.
+            # 0.x ms: the pong frame is dropped.
+            await self.assertFrameSent(Frame(PING, b"rand"))
+        self.assertTrue(self.keepalive_task_is_running())
+
     async def test_keepalive_terminates_while_sleeping(self):
         """keepalive task terminates while waiting to send a ping."""
         self.connection.ping_interval = 3 * MS

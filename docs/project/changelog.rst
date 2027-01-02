@@ -66,6 +66,9 @@ Bug fixes
 * Fixed a regression in 17.3 where :meth:`~sync.connection.Connection.close` in
   the sync implementation could hang on Linux.
 
+* Fixed keepalive in the :mod:`trio` implementation when the latency of the
+  connection exceeds ``ping_interval``.
+
 .. _17.4:
 
 17.4

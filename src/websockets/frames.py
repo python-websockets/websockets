@@ -310,7 +310,13 @@ class Frame:
         elif length == 127:
             data = yield from read_exact(8)
             (length,) = struct.unpack("!Q", data)
-        if max_size is not None and length > max_size:
+        if opcode in CTRL_OPCODES:
+            # max_size is the maximum size of messages; control frames aren't
+            # messages. Their payload is capped at 125 bytes, which check()
+            # also enforces, after reading the payload.
+            if length > 125:
+                raise ProtocolError("control frame too long")
+        elif max_size is not None and length > max_size:
             raise PayloadTooBig(length, max_size)
         if mask:
             mask_bytes = yield from read_exact(4)

@@ -103,7 +103,7 @@ class Headers(MutableMapping[str, str]):
 
     def copy(self) -> Headers:
         copy = self.__class__()
-        copy._dict = self._dict.copy()
+        copy._dict = {key: values.copy() for key, values in self._dict.items()}
         copy._list = self._list.copy()
         return copy
 

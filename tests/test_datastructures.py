@@ -80,6 +80,11 @@ class HeadersTests(unittest.TestCase):
     def test_copy(self):
         self.assertEqual(repr(self.headers.copy()), repr(self.headers))
 
+    def test_copy_independence(self):
+        copy = self.headers.copy()
+        copy["Connection"] = "keep-alive"
+        self.assertEqual(self.headers.get_all("Connection"), ["Upgrade"])
+
     def test_serialize(self):
         self.assertEqual(
             self.headers.serialize(),

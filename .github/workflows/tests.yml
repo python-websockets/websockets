@@ -8,6 +8,13 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 env:
   WEBSOCKETS_TESTS_TIMEOUT_FACTOR: 20
 
@@ -22,6 +29,7 @@ jobs:
       uses: actions/setup-python@v7
       with:
         python-version: "3.x"
+        cache: pip
     - name: Install tox
       run: pip install tox
     - name: Run tests with coverage
@@ -40,6 +48,7 @@ jobs:
       uses: actions/setup-python@v7
       with:
         python-version: "3.x"
+        cache: pip
     - name: Install tox
       run: pip install tox
     - name: Check code formatting & style
@@ -77,6 +86,7 @@ jobs:
       with:
         python-version: ${{ matrix.python }}
         allow-prereleases: true
+        cache: pip
     - name: Install tox
       run: pip install tox
     - name: Run tests

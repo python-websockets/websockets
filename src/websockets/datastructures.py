@@ -60,6 +60,11 @@ class Headers(MutableMapping[str, str]):
     As long as no header occurs multiple times, :class:`Headers` behaves like
     :class:`dict`, except keys are lower-cased to provide case-insensitivity.
 
+    .. One more difference: ``Headers`` doesn't provide a ``fromkeys`` method
+       because its API cannot be supported: the  value cannot be ``None`` and
+       because there's no realistic use case for setting several headers to a
+       common value or an empty value.
+
     Two methods support manipulating multiple values explicitly:
 
     - :meth:`get_all` returns a list of all values for a header;

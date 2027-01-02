@@ -66,6 +66,9 @@ Bug fixes
 * Fixed a regression in 17.3 where :meth:`~sync.connection.Connection.close` in
   the sync implementation could hang on Linux.
 
+* :func:`~asyncio.router.route` no longer strips parameters from the last
+  segment of the request path before matching URL patterns.
+
 .. _17.4:
 
 17.4

@@ -61,6 +61,18 @@ class RouterTests(EvalShellMixin, unittest.TestCase):
             with connect(get_uri(server) + "/?a=b") as client:
                 self.assertEval(client, "ws.request.path", "/?a=b")
 
+    def test_route_with_path_parameters(self):
+        """Router keeps path parameters when matching paths."""
+        with run_router(url_map) as server:
+            with self.assertRaises(InvalidStatus) as raised:
+                with connect(get_uri(server) + "/;a=b"):
+                    self.fail("did not raise")
+
+        self.assertEqual(
+            str(raised.exception),
+            "server rejected WebSocket connection: HTTP 404",
+        )
+
     def test_redirect(self):
         """Router redirects connections according to redirect_to."""
         with run_router(url_map) as server:

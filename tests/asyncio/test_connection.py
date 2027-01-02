@@ -626,6 +626,47 @@ class ClientConnectionTests(LoggingTestCase, unittest.IsolatedAsyncioTestCase):
             ]
         )
 
+    async def test_send_async_during_send_async(self):
+        """send waits for a previous call to send that didn't send a frame yet."""
+        # This test fails if send() doesn't check send_in_progress again after
+        # anext() yields control to the event loop.
+        start = asyncio.Event()
+        resume = asyncio.Event()
+
+        async def first_fragments():
+            yield "⏳"
+            await resume.wait()
+            yield "⌛️"
+
+        async def second_fragments():
+            await start.wait()
+            yield "✅"
+
+        second = asyncio.create_task(self.connection.send(second_fragments()))
+        await asyncio.sleep(0)  # let the event loop start the task
+        first = asyncio.create_task(self.connection.send(first_fragments()))
+        await asyncio.sleep(0)  # let the event loop start the task
+        await self.assertFrameSent(
+            Frame(TEXT, "⏳".encode(), fin=False),
+        )
+
+        # Let second_fragments() return its first fragment while
+        # first_fragments() is still sending.
+        start.set()
+        await asyncio.sleep(0)  # let the event loop resume the task
+        await self.assertNoFrameSent()
+
+        resume.set()
+        await asyncio.gather(first, second)
+        await self.assertFramesSent(
+            [
+                Frame(CONT, "⌛️".encode(), fin=False),
+                Frame(CONT, b"", fin=True),
+                Frame(TEXT, "✅".encode(), fin=False),
+                Frame(CONT, b"", fin=True),
+            ]
+        )
+
     async def test_send_while_send_blocked(self):
         """send waits for a blocked call to send to complete."""
         # This test fails if the guard with send_in_progress is removed
